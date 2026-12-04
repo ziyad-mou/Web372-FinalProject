@@ -1,1 +1,152 @@
-# finalProject
+# RoamList
+
+A personal travel wishlist: save destinations, plan dates, keep notes, and check the weather. Built for the CSC 372 final project.
+
+**Live app:** deployment in progress; this link will be updated after verification.
+
+**Repository:** https://github.com/ziyad-mou/Web372-FinalProject
+
+## Features
+
+- Register, log in, and log out with private, per-user trip collections.
+- Search cities using Open-Meteo's Geocoding API.
+- Create, read, update, and delete trips stored in PostgreSQL.
+- Track Wishlist, Planned, and Visited status; filter and search saved trips.
+- View current weather and a seven-day forecast in Fahrenheit.
+- Responsive layout, labeled forms, keyboard-accessible dialogs, focus indicators, status messages, and a skip link.
+
+Forecasts describe the next seven days, **not** arbitrary future travel dates. Dates are optional; an end date requires a start date and cannot precede it.
+
+## Stack and architecture
+
+- Frontend: semantic HTML, CSS, vanilla JavaScript with `fetch`.
+- Backend: Node.js 24 and Express 5.
+- Database: PostgreSQL.
+- External APIs: [Open-Meteo Weather](https://open-meteo.com/en/docs) and [Geocoding](https://open-meteo.com/en/docs/geocoding-api), with GeoNames location data.
+- Deployment target: Render web service and PostgreSQL.
+
+```text
+public/                 Browser interface, styles, and client-side requests
+src/routes/             URL and HTTP method definitions
+src/controllers/        Authentication, trip validation flow, and API integration
+src/models/             Parameterized SQL queries
+src/middleware/         Session authentication
+src/validation.js       Trip input validation
+src/app.js              Express configuration and errors
+src/server.js           Startup, schema setup, and graceful shutdown
+sql/schema.sql          Tables, constraints, and indexes
+ tests/api.test.js      Integration tests using a real PostgreSQL test database
+ docs/PRESENTATION.md    Five-minute demo guide and explanation notes
+```
+
+### Data model
+
+`users` stores name, unique normalized email, and salted scrypt password hashes. `sessions` stores SHA-256 hashes of random session tokens, user references, and expiration times. `trips` stores owner, city, country, coordinates, optional dates, status, notes, and creation timestamp. Foreign keys and checks enforce ownership relationships and valid values.
+
+Every trip query includes the authenticated user's ID. Changing an ID in a request does not grant access to another user's trip. Session cookies are HttpOnly and SameSite=Lax, and Secure in production. Logout revokes the database session. Mutating API requests require JSON and reject mismatched browser origins. User content is escaped before rendering. Upstream calls have timeouts and a small ten-minute cache.
+
+## Run locally
+
+Requirements: Node.js 24, npm, and a running PostgreSQL server.
+
+```sh
+npm ci
+createdb roamlist
+cp .env.example .env
+# Edit DATABASE_URL in .env for your PostgreSQL username/password/host.
+npm start
+```
+
+Open http://localhost:3000 and create your own account. There are no seeded accounts or public default passwords. Startup automatically applies the idempotent schema. You can also run `npm run db:migrate` explicitly. Use `npm run dev` to restart automatically when server files change.
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string; required |
+| `PORT` | HTTP port; defaults to 3000; Render supplies its port |
+| `NODE_ENV` | Set to `production` on Render for Secure cookies |
+| `APP_ORIGIN` | Exact app origin, e.g. `https://your-service.onrender.com`; locally `http://localhost:3000` |
+| `TEST_DATABASE_URL` | Dedicated PostgreSQL database used only by integration tests |
+
+Never commit `.env` or database credentials. For external database providers, use their supplied TLS-enabled connection string; do not disable certificate validation.
+
+## API reference
+
+All `/trips` and `/locations` endpoints require a valid session cookie. Mutations use `Content-Type: application/json`. Errors return `{ "error": "message" }` with an appropriate status code.
+
+| Method | Route | Behavior | Success |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | Create account with name, email, password | 201 |
+| POST | `/api/auth/login` | Log in with email/password | 200 |
+| GET | `/api/auth/me` | Get the signed-in user | 200 |
+| POST | `/api/auth/logout` | Revoke session | 204 |
+| GET | `/api/trips` | Read the user's trips | 200 |
+| POST | `/api/trips` | Create a trip | 201 |
+| PUT | `/api/trips/:id` | Replace editable trip fields | 200 |
+| DELETE | `/api/trips/:id` | Delete an owned trip | 204 |
+| GET | `/api/locations?q=Miami` | Search for destinations | 200 |
+| GET | `/api/trips/:id/weather` | Current weather and next 7 days | 200 |
+| GET | `/health` | Verify server and database readiness | 200 |
+
+Example POST/PUT body:
+
+```json
+{
+  "city": "Miami",
+  "country": "United States",
+  "latitude": 25.77427,
+  "longitude": -80.19366,
+  "start_date": "2026-12-10",
+  "end_date": "2026-12-12",
+  "status": "planned",
+  "notes": "Walk along the beach."
+}
+```
+
+Error statuses include 400 (validation), 401 (login required), 403 (origin), 404 (missing/not-owned trip), 409 (duplicate email), 413 (body too large), 415 (content type), 429 (rate limit), 502 (external service outage), and 500 (unexpected failure).
+
+## Testing
+
+```sh
+createdb roamlist_test
+TEST_DATABASE_URL=postgresql://localhost:5432/roamlist_test npm test
+```
+
+Use a dedicated test database. Tests create uniquely named test users and remove only those users afterward. They verify registration, password hashing, login/logout, actual database persistence, all four CRUD methods, isolation between accounts, input validation, cross-origin rejection, external API success, and external API failure. External responses are controlled fixtures in the automated tests; real API access is checked separately during manual verification.
+
+GitHub Actions runs the tests against PostgreSQL 17 on pushes and pull requests.
+
+## Deployment
+
+Render setup: web service using Node, build `npm ci`, start `npm start`, region Virginia, health path `/health`. Use a dedicated PostgreSQL database in the same region, set its internal connection string as `DATABASE_URL`, and set `NODE_ENV=production`. Set `APP_ORIGIN` to the final HTTPS URL if you use a custom origin; otherwise the server derives it from the request host and trusted Render proxy protocol.
+
+Use `render.yaml` for a fresh Blueprint deployment, or connect the repository manually through the Render Dashboard. Do not apply a second Blueprint to already-created resources without checking ownership. Database tables are initialized at server startup under a PostgreSQL advisory lock.
+
+Free hosting has platform limits. Check the database's expiration in Render before presenting, and open the app before the demo to allow the web service to wake up. Keep a local working copy as a fallback.
+
+## Rubric checklist
+
+| Requirement | Implementation |
+| --- | --- |
+| Express backend; routes/controllers/models | `src/` separation |
+| GET, POST, PUT, DELETE | `/api/trips` routes |
+| Responsive semantic frontend | `public/` |
+| PostgreSQL with full CRUD | `users`, `sessions`, `trips` |
+| External API | Open-Meteo city search and weather |
+| Login/logout | Database-backed cookie sessions |
+| Live deployment | Render; live URL above once verified |
+| Reflection | Draft below; personalize before submitting |
+| Five-minute presentation | `docs/PRESENTATION.md` |
+
+## Reflection draft — review and personalize
+
+This draft describes the implementation. Adapt it to your own understanding and actual learning experience before submission.
+
+**Design choices.** RoamList focuses on one main resource, a trip, so every required CRUD operation fits a clear user flow. Vanilla JavaScript keeps the frontend small and makes the relationship between buttons and HTTP requests easy to explain. Express routes, controllers, and models separate request mapping, application behavior, and SQL. PostgreSQL relationships connect each trip and session to a user.
+
+**Challenges and solutions.** Dates need to stay as calendar dates rather than shift across time zones, so PostgreSQL DATE values are returned as strings. Authentication needs more than hiding buttons, so every database query checks the authenticated owner. Weather services can fail or have limited prediction windows, so the app includes timeouts, failure messages, and explicit seven-day forecast labeling. Integration testing also caught an issue where bodyless DELETE requests were rejected by the content-type check; that check was corrected and tested.
+
+**Learning outcomes to explain in your own words.** Be ready to trace one button click through `fetch`, the Express route, the controller, the model's SQL query, and the UI update. Explain how cookies identify a session, how foreign keys connect tables, and why the server validates input even when a form also validates it.
+
+**Future work.** Possible additions include password reset and verified email, trip sharing, photos, pagination, and a shared rate-limit store for multi-instance deployments. These features are outside this focused class-project version.

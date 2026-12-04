@@ -1,0 +1,23 @@
+# For a NEW Blueprint deployment. Existing manually created services are managed separately.
+services:
+  - type: web
+    name: roamlist-final
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: roamlist-final-db
+          property: connectionString
+databases:
+  - name: roamlist-final-db
+    plan: free
+    region: virginia
+    postgresMajorVersion: '17'
+    ipAllowList: []
