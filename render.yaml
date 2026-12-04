@@ -19,5 +19,5 @@ databases:
   - name: roamlist-final-db
     plan: free
     region: virginia
-    postgresMajorVersion: '17'
+    postgresMajorVersion: "17"
     ipAllowList: []

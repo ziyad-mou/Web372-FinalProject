@@ -1,24 +1,243 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123e36"><title>RoamList · A little closer to somewhere new</title><meta name="description" content="Your personal travel wishlist. Save destinations, plan your next trip, and check the weather."><link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="header"><a class="brand" href="/" aria-label="RoamList home"><img src="/mark.svg" alt="" width="34" height="34">RoamList<span class="brand-dot">.</span></a><div class="header-right"><span id="user-name" class="muted">Your next chapter starts here</span><button id="logout" class="text-button" hidden>Log out</button></div></header>
-<main id="main">
-<section id="auth-view" class="auth-layout">
- <div class="intro"><p class="eyebrow">LESS DAYDREAMING. MORE GOING.</p><h1>A little closer<br>to <em>somewhere new.</em></h1><p class="intro-copy">Big adventures start with a small list. Keep your dream destinations, make a plan, and see what the skies have in store.</p><div class="landscape" aria-hidden="true"><div class="sun"></div><div class="mountain mountain-back"></div><div class="mountain mountain-front"></div><div class="landscape-label">A WORLD OF POSSIBILITIES</div><div class="trail"></div></div><div class="intro-footer"><span>Save your places</span><span>Make a plan</span><span>Check the skies</span></div></div>
- <section class="auth-card" aria-labelledby="auth-title"><span class="small-tag">YOUR PERSONAL TRAVEL COMPANION</span><h2 id="auth-title">Welcome back.</h2><p id="auth-description" class="muted">Your next adventure is right where you left it.</p><form id="auth-form"><label id="name-field" hidden>Your name<input name="name" autocomplete="name" maxlength="60" placeholder="Alex Morgan"></label><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label><label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required></label><p id="auth-error" class="error" role="alert"></p><button id="auth-submit" class="primary full">Log in</button></form><p class="auth-switch"><span id="switch-copy">New around here?</span> <button id="auth-toggle" class="text-button">Create an account</button></p><p class="privacy-note">Your wishlist is personal. Only you can see your trips.</p></section>
-</section>
-<section id="dashboard" hidden>
- <div class="dashboard-heading"><div><p class="eyebrow">THE WORLD IS STILL WAITING</p><h1>Your next <em>somewhere.</em></h1><p class="muted">A home for the places you can't stop thinking about.</p></div><button id="add-trip" class="primary">＋ Add a destination</button></div>
- <div class="stats" aria-label="Travel summary"><div><span id="total-count">0</span><span>Places on your radar</span></div><div><span id="planned-count">0</span><span>Adventures planned</span></div><div><span id="visited-count">0</span><span>Memories made</span></div></div>
- <div class="collection-bar"><div class="filters" role="group" aria-label="Filter destinations"><button data-filter="all" class="selected" aria-pressed="true">All places</button><button data-filter="wishlist" aria-pressed="false">Wishlist</button><button data-filter="planned" aria-pressed="false">Planned</button><button data-filter="visited" aria-pressed="false">Visited</button></div><label class="list-search"><span class="sr-only">Search saved destinations</span><input id="list-search" type="search" placeholder="Find a saved place…"></label></div>
- <p id="list-error" class="error" role="alert"></p><div id="trip-list" class="trip-grid"></div><div id="empty-state" class="empty" hidden><span class="empty-icon" aria-hidden="true">◎</span><h2>Your next chapter is unwritten.</h2><p>Start with a city you've always wanted to see.</p><button id="empty-add" class="primary">Add your first destination</button></div>
-</section>
-</main>
-<footer class="footer"><span>RoamList · Collect places. Make memories.</span><span>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Locations by GeoNames</span></footer>
-<div id="toast" role="status" aria-live="polite" hidden></div>
-<dialog id="trip-dialog"><div class="dialog-heading"><div><p class="eyebrow">MAKE ROOM FOR ADVENTURE</p><h2 id="trip-title">Add a destination</h2></div><button type="button" class="close" data-close="trip-dialog" aria-label="Close destination form">×</button></div><form id="trip-form"><div id="city-search-section"><label for="city-query">Find a city</label><div class="search-row"><input id="city-query" placeholder="Try Miami, Paris, or Tokyo" maxlength="100"><button id="city-search" type="button" class="secondary">Search</button></div><div id="city-results" class="city-results" aria-live="polite"></div></div><div id="selected-city" class="selected-city" hidden></div><div class="form-row"><label>Start date<input type="date" name="start_date"></label><label>End date<input type="date" name="end_date"></label></div><label>Trip status<select name="status"><option value="wishlist">Wishlist — someday</option><option value="planned">Planned — it's happening</option><option value="visited">Visited — memories made</option></select></label><label>Notes<textarea name="notes" rows="3" maxlength="2000" placeholder="A café to try, a view to find, a reason to go…"></textarea></label><p class="helper">Dates are optional. Weather shows the next 7 days, not a prediction for distant trips.</p><p id="trip-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" class="secondary" data-close="trip-dialog">Cancel</button><button id="save-trip" class="primary">Save destination</button></div></form></dialog>
-<dialog id="weather-dialog"><div class="dialog-heading"><div><p class="eyebrow">A LOOK AT THE SKIES</p><h2 id="weather-title">Destination weather</h2></div><button class="close" data-close="weather-dialog" aria-label="Close weather">×</button></div><div id="weather-content" aria-live="polite"></div></dialog>
-<dialog id="delete-dialog"><h2>Take this place off your list?</h2><p id="delete-description"></p><p class="muted">This deletes the saved trip and its notes.</p><p id="delete-error" class="error" role="alert"></p><div class="dialog-actions"><button class="secondary" data-close="delete-dialog">Keep trip</button><button id="confirm-delete" class="danger">Delete trip</button></div></dialog>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#123e36" />
+    <title>RoamList · A little closer to somewhere new</title>
+    <meta
+      name="description"
+      content="Your personal travel wishlist. Save destinations, plan your next trip, and check the weather."
+    />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+      <a class="brand" href="/" aria-label="RoamList home"
+        ><img src="/mark.svg" alt="" width="34" height="34" />RoamList<span
+          class="brand-dot"
+          >.</span
+        ></a
+      >
+      <div class="header-right">
+        <span id="user-name" class="muted">Your next chapter starts here</span
+        ><button id="logout" class="text-button" hidden>Log out</button>
+      </div>
+    </header>
+    <main id="main">
+      <section id="auth-view" class="auth-layout">
+        <div class="intro">
+          <p class="eyebrow">LESS DAYDREAMING. MORE GOING.</p>
+          <h1>A little closer<br />to <em>somewhere new.</em></h1>
+          <p class="intro-copy">
+            Big adventures start with a small list. Keep your dream
+            destinations, make a plan, and see what the skies have in store.
+          </p>
+          <div class="landscape" aria-hidden="true">
+            <div class="sun"></div>
+            <div class="mountain mountain-back"></div>
+            <div class="mountain mountain-front"></div>
+            <div class="landscape-label">A WORLD OF POSSIBILITIES</div>
+            <div class="trail"></div>
+          </div>
+          <div class="intro-footer">
+            <span>Save your places</span><span>Make a plan</span
+            ><span>Check the skies</span>
+          </div>
+        </div>
+        <section class="auth-card" aria-labelledby="auth-title">
+          <span class="small-tag">YOUR PERSONAL TRAVEL COMPANION</span>
+          <h2 id="auth-title">Welcome back.</h2>
+          <p id="auth-description" class="muted">
+            Your next adventure is right where you left it.
+          </p>
+          <form id="auth-form">
+            <label id="name-field" hidden
+              >Your name<input
+                name="name"
+                autocomplete="name"
+                maxlength="60"
+                placeholder="Alex Morgan" /></label
+            ><label
+              >Email address<input
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="254"
+                placeholder="you@example.com"
+                required /></label
+            ><label
+              >Password<input
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                minlength="8"
+                maxlength="128"
+                placeholder="At least 8 characters"
+                required
+            /></label>
+            <p id="auth-error" class="error" role="alert"></p>
+            <button id="auth-submit" class="primary full">Log in</button>
+          </form>
+          <p class="auth-switch">
+            <span id="switch-copy">New around here?</span>
+            <button id="auth-toggle" class="text-button">
+              Create an account
+            </button>
+          </p>
+          <p class="privacy-note">
+            Your wishlist is personal. Only you can see your trips.
+          </p>
+        </section>
+      </section>
+      <section id="dashboard" hidden>
+        <div class="dashboard-heading">
+          <div>
+            <p class="eyebrow">THE WORLD IS STILL WAITING</p>
+            <h1>Your next <em>somewhere.</em></h1>
+            <p class="muted">
+              A home for the places you can't stop thinking about.
+            </p>
+          </div>
+          <button id="add-trip" class="primary">＋ Add a destination</button>
+        </div>
+        <div class="stats" aria-label="Travel summary">
+          <div>
+            <span id="total-count">0</span><span>Places on your radar</span>
+          </div>
+          <div>
+            <span id="planned-count">0</span><span>Adventures planned</span>
+          </div>
+          <div><span id="visited-count">0</span><span>Memories made</span></div>
+        </div>
+        <div class="collection-bar">
+          <div class="filters" role="group" aria-label="Filter destinations">
+            <button data-filter="all" class="selected" aria-pressed="true">
+              All places</button
+            ><button data-filter="wishlist" aria-pressed="false">
+              Wishlist</button
+            ><button data-filter="planned" aria-pressed="false">Planned</button
+            ><button data-filter="visited" aria-pressed="false">Visited</button>
+          </div>
+          <label class="list-search"
+            ><span class="sr-only">Search saved destinations</span
+            ><input
+              id="list-search"
+              type="search"
+              placeholder="Find a saved place…"
+          /></label>
+        </div>
+        <p id="list-error" class="error" role="alert"></p>
+        <div id="trip-list" class="trip-grid"></div>
+        <div id="empty-state" class="empty" hidden>
+          <span class="empty-icon" aria-hidden="true">◎</span>
+          <h2>Your next chapter is unwritten.</h2>
+          <p>Start with a city you've always wanted to see.</p>
+          <button id="empty-add" class="primary">
+            Add your first destination
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <span>RoamList · Collect places. Make memories.</span
+      ><span
+        >Weather by
+        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"
+          >Open-Meteo</a
+        >
+        · Locations by GeoNames</span
+      >
+    </footer>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="trip-dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">MAKE ROOM FOR ADVENTURE</p>
+          <h2 id="trip-title">Add a destination</h2>
+        </div>
+        <button
+          type="button"
+          class="close"
+          data-close="trip-dialog"
+          aria-label="Close destination form"
+        >
+          ×
+        </button>
+      </div>
+      <form id="trip-form">
+        <div id="city-search-section">
+          <label for="city-query">Find a city</label>
+          <div class="search-row">
+            <input
+              id="city-query"
+              placeholder="Try Miami, Paris, or Tokyo"
+              maxlength="100"
+            /><button id="city-search" type="button" class="secondary">
+              Search
+            </button>
+          </div>
+          <div id="city-results" class="city-results" aria-live="polite"></div>
+        </div>
+        <div id="selected-city" class="selected-city" hidden></div>
+        <div class="form-row">
+          <label>Start date<input type="date" name="start_date" /></label
+          ><label>End date<input type="date" name="end_date" /></label>
+        </div>
+        <label
+          >Trip status<select name="status">
+            <option value="wishlist">Wishlist — someday</option>
+            <option value="planned">Planned — it's happening</option>
+            <option value="visited">Visited — memories made</option>
+          </select></label
+        ><label
+          >Notes<textarea
+            name="notes"
+            rows="3"
+            maxlength="2000"
+            placeholder="A café to try, a view to find, a reason to go…"
+          ></textarea>
+        </label>
+        <p class="helper">
+          Dates are optional. Weather shows the next 7 days, not a prediction
+          for distant trips.
+        </p>
+        <p id="trip-error" class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" data-close="trip-dialog">
+            Cancel</button
+          ><button id="save-trip" class="primary">Save destination</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="weather-dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">A LOOK AT THE SKIES</p>
+          <h2 id="weather-title">Destination weather</h2>
+        </div>
+        <button
+          class="close"
+          data-close="weather-dialog"
+          aria-label="Close weather"
+        >
+          ×
+        </button>
+      </div>
+      <div id="weather-content" aria-live="polite"></div>
+    </dialog>
+    <dialog id="delete-dialog">
+      <h2>Take this place off your list?</h2>
+      <p id="delete-description"></p>
+      <p class="muted">This deletes the saved trip and its notes.</p>
+      <p id="delete-error" class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="secondary" data-close="delete-dialog">Keep trip</button
+        ><button id="confirm-delete" class="danger">Delete trip</button>
+      </div>
+    </dialog>
+  </body>
+</html>

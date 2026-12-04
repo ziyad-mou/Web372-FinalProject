@@ -6,6 +6,8 @@ A personal travel wishlist: save destinations, plan dates, keep notes, and check
 
 **Repository:** https://github.com/ziyad-mou/Web372-FinalProject
 
+![RoamList interface](docs/preview.jpg)
+
 ## Features
 
 - Register, log in, and log out with private, per-user trip collections.
@@ -35,8 +37,8 @@ src/validation.js       Trip input validation
 src/app.js              Express configuration and errors
 src/server.js           Startup, schema setup, and graceful shutdown
 sql/schema.sql          Tables, constraints, and indexes
- tests/api.test.js      Integration tests using a real PostgreSQL test database
- docs/PRESENTATION.md    Five-minute demo guide and explanation notes
+tests/api.test.js      Integration tests using a real PostgreSQL test database
+docs/PRESENTATION.md    Five-minute demo guide and explanation notes
 ```
 
 ### Data model
@@ -61,13 +63,13 @@ Open http://localhost:3000 and create your own account. There are no seeded acco
 
 ### Environment variables
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string; required |
-| `PORT` | HTTP port; defaults to 3000; Render supplies its port |
-| `NODE_ENV` | Set to `production` on Render for Secure cookies |
-| `APP_ORIGIN` | Exact app origin, e.g. `https://your-service.onrender.com`; locally `http://localhost:3000` |
-| `TEST_DATABASE_URL` | Dedicated PostgreSQL database used only by integration tests |
+| Variable            | Purpose                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`      | PostgreSQL connection string; required                                                      |
+| `PORT`              | HTTP port; defaults to 3000; Render supplies its port                                       |
+| `NODE_ENV`          | Set to `production` on Render for Secure cookies                                            |
+| `APP_ORIGIN`        | Exact app origin, e.g. `https://your-service.onrender.com`; locally `http://localhost:3000` |
+| `TEST_DATABASE_URL` | Dedicated PostgreSQL database used only by integration tests                                |
 
 Never commit `.env` or database credentials. For external database providers, use their supplied TLS-enabled connection string; do not disable certificate validation.
 
@@ -75,19 +77,19 @@ Never commit `.env` or database credentials. For external database providers, us
 
 All `/trips` and `/locations` endpoints require a valid session cookie. Mutations use `Content-Type: application/json`. Errors return `{ "error": "message" }` with an appropriate status code.
 
-| Method | Route | Behavior | Success |
-| --- | --- | --- | --- |
-| POST | `/api/auth/register` | Create account with name, email, password | 201 |
-| POST | `/api/auth/login` | Log in with email/password | 200 |
-| GET | `/api/auth/me` | Get the signed-in user | 200 |
-| POST | `/api/auth/logout` | Revoke session | 204 |
-| GET | `/api/trips` | Read the user's trips | 200 |
-| POST | `/api/trips` | Create a trip | 201 |
-| PUT | `/api/trips/:id` | Replace editable trip fields | 200 |
-| DELETE | `/api/trips/:id` | Delete an owned trip | 204 |
-| GET | `/api/locations?q=Miami` | Search for destinations | 200 |
-| GET | `/api/trips/:id/weather` | Current weather and next 7 days | 200 |
-| GET | `/health` | Verify server and database readiness | 200 |
+| Method | Route                    | Behavior                                  | Success |
+| ------ | ------------------------ | ----------------------------------------- | ------- |
+| POST   | `/api/auth/register`     | Create account with name, email, password | 201     |
+| POST   | `/api/auth/login`        | Log in with email/password                | 200     |
+| GET    | `/api/auth/me`           | Get the signed-in user                    | 200     |
+| POST   | `/api/auth/logout`       | Revoke session                            | 204     |
+| GET    | `/api/trips`             | Read the user's trips                     | 200     |
+| POST   | `/api/trips`             | Create a trip                             | 201     |
+| PUT    | `/api/trips/:id`         | Replace editable trip fields              | 200     |
+| DELETE | `/api/trips/:id`         | Delete an owned trip                      | 204     |
+| GET    | `/api/locations?q=Miami` | Search for destinations                   | 200     |
+| GET    | `/api/trips/:id/weather` | Current weather and next 7 days           | 200     |
+| GET    | `/health`                | Verify server and database readiness      | 200     |
 
 Example POST/PUT body:
 
@@ -127,17 +129,17 @@ Free hosting has platform limits. Check the database's expiration in Render befo
 
 ## Rubric checklist
 
-| Requirement | Implementation |
-| --- | --- |
-| Express backend; routes/controllers/models | `src/` separation |
-| GET, POST, PUT, DELETE | `/api/trips` routes |
-| Responsive semantic frontend | `public/` |
-| PostgreSQL with full CRUD | `users`, `sessions`, `trips` |
-| External API | Open-Meteo city search and weather |
-| Login/logout | Database-backed cookie sessions |
-| Live deployment | Render; live URL above once verified |
-| Reflection | Draft below; personalize before submitting |
-| Five-minute presentation | `docs/PRESENTATION.md` |
+| Requirement                                | Implementation                             |
+| ------------------------------------------ | ------------------------------------------ |
+| Express backend; routes/controllers/models | `src/` separation                          |
+| GET, POST, PUT, DELETE                     | `/api/trips` routes                        |
+| Responsive semantic frontend               | `public/`                                  |
+| PostgreSQL with full CRUD                  | `users`, `sessions`, `trips`               |
+| External API                               | Open-Meteo city search and weather         |
+| Login/logout                               | Database-backed cookie sessions            |
+| Live deployment                            | Render; live URL above once verified       |
+| Reflection                                 | Draft below; personalize before submitting |
+| Five-minute presentation                   | `docs/PRESENTATION.md`                     |
 
 ## Reflection draft — review and personalize
 
