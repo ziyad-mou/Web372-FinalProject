@@ -181,6 +181,16 @@ test("external API outage returns 502 instead of fake weather", async () => {
     .set("Cookie", session.headers["set-cookie"])
     .expect(502);
 });
+test("provider rate limits return a specific fallback code and allow the forecast host", async () => {
+  const limited = createApp({ fetcher: async () => ({ ok: false, status: 429 }) });
+  const session = await request(limited).post("/api/auth/login").send({
+    email: `alice-${suffix}@example.com`, password: "test-password-123",
+  });
+  const response = await request(limited).get("/api/locations?q=RateLimitTestCity")
+    .set("Cookie", session.headers["set-cookie"]).expect(502);
+  assert.equal(response.body.code, "WEATHER_RATE_LIMITED");
+  assert.match(response.headers["content-security-policy"], /connect-src 'self' https:\/\/api.open-meteo.com;/);
+});
 test("DELETE removes a trip and repeated deletion returns 404", async () => {
   await alice
     .delete(`/api/trips/${tripId}`)

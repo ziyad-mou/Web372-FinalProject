@@ -1,3 +1,4 @@
+import { loadWeather } from "./weather.js";
 const $ = (selector) => document.querySelector(selector);
 const state = {
   user: null,
@@ -37,7 +38,9 @@ async function request(path, { method = "GET", body } = {}) {
       document.querySelectorAll("dialog[open]").forEach((d) => d.close());
       toast("Your session expired. Please log in again.");
     }
-    throw Error(data?.error || "Unable to complete this request.");
+    throw Object.assign(Error(data?.error || "Unable to complete this request."), {
+      code: data?.code,
+    });
   }
   return data;
 }
@@ -282,7 +285,7 @@ async function openWeather(trip) {
   $("#weather-content").textContent = "Checking the skies…";
   $("#weather-dialog").showModal();
   try {
-    const data = await request(`/trips/${trip.id}/weather`);
+    const data = await loadWeather(trip, request);
     if (version !== weatherVersion) return;
     const current = data.current,
       daily = data.daily;

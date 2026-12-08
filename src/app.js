@@ -12,7 +12,7 @@ export function createApp({ fetcher = fetch } = {}) {
       "Referrer-Policy": "same-origin",
       "X-Frame-Options": "DENY",
       "Content-Security-Policy":
-        "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+        "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.open-meteo.com; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
     });
     if (req.path.startsWith("/api")) res.set("Cache-Control", "no-store");
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
@@ -44,6 +44,7 @@ export function createApp({ fetcher = fetch } = {}) {
     res
       .status(status)
       .json({
+        ...(error.code === "WEATHER_RATE_LIMITED" ? { code: error.code } : {}),
         error:
           status === 502
             ? "Weather service is temporarily unavailable. Please try again shortly."

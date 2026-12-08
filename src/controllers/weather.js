@@ -6,7 +6,10 @@ async function external(url, fetcher) {
   if (cached && cached.expires > Date.now()) return cached.value;
   try {
     const response = await fetcher(url, { signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw Error(`Provider HTTP ${response.status}`);
+    if (!response.ok)
+      throw Object.assign(Error(`Provider HTTP ${response.status}`), {
+        code: response.status === 429 ? "WEATHER_RATE_LIMITED" : undefined,
+      });
     const value = await response.json();
     if (value.error) throw Error("Provider error");
     if (cache.size >= 200) cache.delete(cache.keys().next().value);
@@ -18,10 +21,10 @@ async function external(url, fetcher) {
       error: error.message,
       code: error.cause?.code || error.name,
     });
-    throw bad(
+    throw Object.assign(bad(
       "Weather service is temporarily unavailable. Please try again shortly.",
       502,
-    );
+    ), { code: error.code });
   }
 }
 export function weatherController(fetcher) {
