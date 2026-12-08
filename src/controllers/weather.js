@@ -6,13 +6,18 @@ async function external(url, fetcher) {
   if (cached && cached.expires > Date.now()) return cached.value;
   try {
     const response = await fetcher(url, { signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw Error("Provider response");
+    if (!response.ok) throw Error(`Provider HTTP ${response.status}`);
     const value = await response.json();
     if (value.error) throw Error("Provider error");
     if (cache.size >= 200) cache.delete(cache.keys().next().value);
     cache.set(url, { value, expires: Date.now() + 10 * 60000 });
     return value;
-  } catch {
+  } catch (error) {
+    console.error("Weather upstream failure", {
+      host: new URL(url).hostname,
+      error: error.message,
+      code: error.cause?.code || error.name,
+    });
     throw bad(
       "Weather service is temporarily unavailable. Please try again shortly.",
       502,
