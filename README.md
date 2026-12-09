@@ -2,7 +2,7 @@
 
 A personal travel wishlist: save destinations, plan dates, keep notes, and check the weather. Built for the CSC 372 final project.
 
-**Live app:** deployment in progress; this link will be updated after verification.
+**Live app:** [roamlist.onrender.com](https://roamlist.onrender.com/)
 
 **Repository:** https://github.com/ziyad-mou/Web372-FinalProject
 
@@ -23,9 +23,9 @@ Forecasts describe the next seven days, **not** arbitrary future travel dates. D
 
 - Frontend: semantic HTML, CSS, vanilla JavaScript with `fetch`.
 - Backend: Node.js 24 and Express 5.
-- Database: PostgreSQL.
+- Database: PostgreSQL hosted on Neon.
 - External APIs: [Open-Meteo Weather](https://open-meteo.com/en/docs) and [Geocoding](https://open-meteo.com/en/docs/geocoding-api), with GeoNames location data.
-- Deployment target: Render web service and PostgreSQL.
+- Hosting: Render runs the Express backend and serves the frontend; Neon hosts PostgreSQL.
 
 ```text
 public/                 Browser interface, styles, and client-side requests
@@ -37,7 +37,7 @@ src/validation.js       Trip input validation
 src/app.js              Express configuration and errors
 src/server.js           Startup, schema setup, and graceful shutdown
 sql/schema.sql          Tables, constraints, and indexes
-tests/api.test.js      Integration tests using a real PostgreSQL test database
+tests/                  API integration tests and weather fallback tests
 ```
 
 ### Data model
@@ -48,26 +48,27 @@ Every trip query includes the authenticated user's ID. Changing an ID in a reque
 
 ## Run locally
 
-Requirements: Node.js 24, npm, and a running PostgreSQL server.
+Requirements: Node.js 24, npm, and a Neon PostgreSQL connection string. A local PostgreSQL installation is not required to run the app with Neon.
 
 ```sh
 npm ci
-createdb roamlist
 cp .env.example .env
-# Edit DATABASE_URL in .env for your PostgreSQL username/password/host.
+# Set DATABASE_URL in .env to your Neon PostgreSQL connection string.
 npm start
 ```
 
 Open http://localhost:3000 and create your own account. There are no seeded accounts or public default passwords. Startup automatically applies the idempotent schema. You can also run `npm run db:migrate` explicitly. Use `npm run dev` to restart automatically when server files change.
 
+For an independent copy, create your own Neon database and use its connection string. Local PostgreSQL is also supported by setting `DATABASE_URL` to a local database URL. The app originally used local PostgreSQL during development; the deployed app now uses Neon.
+
 ### Environment variables
 
 | Variable            | Purpose                                                                                     |
 | ------------------- | ------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`      | PostgreSQL connection string; required                                                      |
+| `DATABASE_URL`      | Neon PostgreSQL connection string; required                                                      |
 | `PORT`              | HTTP port; defaults to 3000; Render supplies its port                                       |
 | `NODE_ENV`          | Set to `production` on Render for Secure cookies                                            |
-| `APP_ORIGIN`        | Exact app origin, e.g. `https://your-service.onrender.com`; locally `http://localhost:3000` |
+| `APP_ORIGIN`        | Optional exact app origin; defaults to the request origin. If set on Render, use the live HTTPS URL |
 | `TEST_DATABASE_URL` | Dedicated PostgreSQL database used only by integration tests                                |
 
 Never commit `.env` or database credentials. For external database providers, use their supplied TLS-enabled connection string; do not disable certificate validation.
@@ -120,11 +121,17 @@ GitHub Actions runs the tests against PostgreSQL 17 on pushes and pull requests.
 
 ## Deployment
 
-Render setup: web service using Node, build `npm ci`, start `npm start`, region Virginia, health path `/health`. Use a dedicated PostgreSQL database in the same region, set its internal connection string as `DATABASE_URL`, and set `NODE_ENV=production`. Set `APP_ORIGIN` to the final HTTPS URL if you use a custom origin; otherwise the server derives it from the request host and trusted Render proxy protocol.
+The live deployment uses Render for the Node/Express web service and Neon for PostgreSQL.
 
-Use `render.yaml` for a fresh Blueprint deployment, or connect the repository manually through the Render Dashboard. Do not apply a second Blueprint to already-created resources without checking ownership. Database tables are initialized at server startup under a PostgreSQL advisory lock.
+- Build command: `npm ci`
+- Start command: `npm start`
+- Environment: `NODE_ENV=production` and `DATABASE_URL` set privately to the Neon connection string.
+- `APP_ORIGIN` can be omitted: the server derives it from the request host and trusted Render proxy protocol. If set, use the live HTTPS URL, not localhost.
+- `/health` checks the server's database connection.
 
-Free hosting has platform limits. Check the database's expiration in Render before presenting, and open the app before the demo to allow the web service to wake up. Keep a local working copy as a fallback.
+The existing service is managed through the Render Dashboard. `render.yaml` is an optional template for a **new** deployment; it prompts for a Neon connection string and does not create a Render database. No database password is stored in this repository. Database tables are initialized at server startup under a PostgreSQL transaction advisory lock.
+
+Weather requests normally go through Express. If Open-Meteo rate-limits the hosting server, the browser requests the public forecast directly, without sending account credentials, and caches the result for ten minutes.
 
 ## Rubric checklist
 
@@ -136,7 +143,7 @@ Free hosting has platform limits. Check the database's expiration in Render befo
 | PostgreSQL with full CRUD                  | `users`, `sessions`, `trips`               |
 | External API                               | Open-Meteo city search and weather         |
 | Login/logout                               | Database-backed cookie sessions            |
-| Live deployment                            | Render; live URL above once verified       |
+| Live deployment                            | Render app + Neon database; live URL above       |
 | Reflection                                 | Draft below; personalize before submitting |
 
 ## Reflection draft — review and personalize
