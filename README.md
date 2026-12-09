@@ -38,7 +38,6 @@ src/app.js              Express configuration and errors
 src/server.js           Startup, schema setup, and graceful shutdown
 sql/schema.sql          Tables, constraints, and indexes
 tests/api.test.js      Integration tests using a real PostgreSQL test database
-docs/PRESENTATION.md    Five-minute demo guide and explanation notes
 ```
 
 ### Data model
@@ -139,7 +138,6 @@ Free hosting has platform limits. Check the database's expiration in Render befo
 | Login/logout                               | Database-backed cookie sessions            |
 | Live deployment                            | Render; live URL above once verified       |
 | Reflection                                 | Draft below; personalize before submitting |
-| Five-minute presentation                   | `docs/PRESENTATION.md`                     |
 
 ## Reflection draft — review and personalize
 
