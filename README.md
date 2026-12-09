@@ -144,14 +144,30 @@ Weather requests normally go through Express. If Open-Meteo rate-limits the host
 | External API                               | Open-Meteo city search and weather         |
 | Login/logout                               | Database-backed cookie sessions            |
 | Live deployment                            | Render app + Neon database; live URL above       |
-| Design and implementation review            | Design choices, challenges, and future work below |
+| Reflection                                 | Design Choices, Challenges, Learning Outcomes, and Future Work below |
 
-## Design and implementation review
+## Reflection
 
-**Design choices.** RoamList focuses on one main resource, a trip, so every required CRUD operation fits a clear user flow. Vanilla JavaScript keeps the frontend small and makes the relationship between buttons and HTTP requests easy to explain. Express routes, controllers, and models separate request mapping, application behavior, and SQL. PostgreSQL relationships connect each trip and session to a user.
+### Design Choices
 
-**Challenges and solutions.** Dates need to stay as calendar dates rather than shift across time zones, so PostgreSQL DATE values are returned as strings. Authentication needs more than hiding buttons, so every database query checks the authenticated owner. Weather services can fail or have limited prediction windows, so the app includes timeouts, failure messages, and explicit seven-day forecast labeling. The deployed weather endpoint encountered Open-Meteo rate limits on the hosting server. A browser fallback requests the public forecast without account credentials when that specific error occurs and caches successful responses for ten minutes.
+RoamList focuses on trips so that creating, reading, updating, and deleting data fit a simple user flow. Vanilla HTML, CSS, and JavaScript keep the frontend small. Express routes define the endpoints, controllers handle requests and validation, and models contain the SQL queries.
 
-**Request flow.** A trip form sends a `fetch` request to an Express route. The controller validates the input, the model executes a parameterized SQL query, and the frontend updates from the response. A session cookie identifies the signed-in user. Foreign keys link trips and sessions to user accounts. Server-side validation also checks requests made outside the browser interface.
+The database has three tables: `users`, `trips`, and `sessions`. Separating users from trips lets one user save multiple destinations without repeating account information in each trip. Each trip belongs to a user through a foreign key. Sessions are stored in PostgreSQL so login state survives application restarts and logout can revoke a session on the server. The database stores a hash of each session token rather than the raw cookie value.
 
-**Future work.** Possible additions include password reset and verified email, trip sharing, photos, pagination, and a shared rate-limit store for multi-instance deployments. These features are outside this focused class-project version.
+### Challenges
+
+The app initially used PostgreSQL on my Mac. When the local database stopped working, the app could not start. We switched the application to PostgreSQL hosted on Neon and verified saved trips in Neon's SQL editor. The live Express application was then deployed on Render with its database connection supplied through an environment variable.
+
+Another challenge appeared after deployment: the weather feature failed even though login and trip storage worked. Server logs showed that Open-Meteo returned HTTP 429, indicating a rate limit. The fix added a browser fallback for that specific error and a ten-minute forecast cache. Other failures still show an error instead of displaying invented weather data.
+
+### Learning Outcomes
+
+Through running and checking the project, I learned the difference between hosting the application and hosting its database. Running the website at localhost does not mean its database must be local: the application on my Mac can connect to Neon. In the deployed version, Render runs the application and Neon stores the data. PostgreSQL stayed the database technology when we changed where it was hosted.
+
+I also learned how CRUD actions connect to HTTP methods: GET reads trips, POST creates them, PUT updates them, and DELETE removes them. Refreshing the app and checking the rows in Neon helped me see the difference between changing what is displayed in the browser and saving a change in the database.
+
+The weather issue showed me that a successful deployment does not guarantee that every external service will work. Checking the server's response revealed a rate-limit error rather than a database problem. This experience helped me understand why individual features need to be checked on the deployed application as well as locally.
+
+### Future Work
+
+Future improvements could include password reset, verified email, trip sharing, and travel photos. Pagination would help with larger trip collections. A shared cache and rate-limit store would support running multiple application instances.
