@@ -144,16 +144,14 @@ Weather requests normally go through Express. If Open-Meteo rate-limits the host
 | External API                               | Open-Meteo city search and weather         |
 | Login/logout                               | Database-backed cookie sessions            |
 | Live deployment                            | Render app + Neon database; live URL above       |
-| Reflection                                 | Draft below; personalize before submitting |
+| Design and implementation review            | Design choices, challenges, and future work below |
 
-## Reflection draft — review and personalize
-
-This draft describes the implementation. Adapt it to your own understanding and actual learning experience before submission.
+## Design and implementation review
 
 **Design choices.** RoamList focuses on one main resource, a trip, so every required CRUD operation fits a clear user flow. Vanilla JavaScript keeps the frontend small and makes the relationship between buttons and HTTP requests easy to explain. Express routes, controllers, and models separate request mapping, application behavior, and SQL. PostgreSQL relationships connect each trip and session to a user.
 
-**Challenges and solutions.** Dates need to stay as calendar dates rather than shift across time zones, so PostgreSQL DATE values are returned as strings. Authentication needs more than hiding buttons, so every database query checks the authenticated owner. Weather services can fail or have limited prediction windows, so the app includes timeouts, failure messages, and explicit seven-day forecast labeling. Integration testing also caught an issue where bodyless DELETE requests were rejected by the content-type check; that check was corrected and tested.
+**Challenges and solutions.** Dates need to stay as calendar dates rather than shift across time zones, so PostgreSQL DATE values are returned as strings. Authentication needs more than hiding buttons, so every database query checks the authenticated owner. Weather services can fail or have limited prediction windows, so the app includes timeouts, failure messages, and explicit seven-day forecast labeling. The deployed weather endpoint encountered Open-Meteo rate limits on the hosting server. A browser fallback requests the public forecast without account credentials when that specific error occurs and caches successful responses for ten minutes.
 
-**Learning outcomes to explain in your own words.** Be ready to trace one button click through `fetch`, the Express route, the controller, the model's SQL query, and the UI update. Explain how cookies identify a session, how foreign keys connect tables, and why the server validates input even when a form also validates it.
+**Request flow.** A trip form sends a `fetch` request to an Express route. The controller validates the input, the model executes a parameterized SQL query, and the frontend updates from the response. A session cookie identifies the signed-in user. Foreign keys link trips and sessions to user accounts. Server-side validation also checks requests made outside the browser interface.
 
 **Future work.** Possible additions include password reset and verified email, trip sharing, photos, pagination, and a shared rate-limit store for multi-instance deployments. These features are outside this focused class-project version.
